@@ -73,3 +73,92 @@ DESCRIBE autor;
 DESCRIBE libro;
 DESCRIBE socio;
 DESCRIBE prestamo;
+
+-- =====================================================================
+-- PARTE 2. DML
+-- =====================================================================
+
+-- MySQL Workbench bloquea por defecto los UPDATE y DELETE que no filtran
+-- por una llave (error 1175). Se desactiva solo para esta parte.
+-- Esto NO desactiva las llaves foraneas.
+SET SQL_SAFE_UPDATES = 0;
+
+-- 1. Insertar los datos (orden: autor, libro, socio, prestamo)
+INSERT INTO autor (id, nombre, nacionalidad) VALUES
+    (1, 'Gabriel García Márquez', 'Colombiana'),
+    (2, 'Julio Cortázar',         'Argentina'),
+    (3, 'Isabel Allende',         'Chilena'),
+    (4, 'Laura Restrepo',         'Colombiana'),
+    (5, 'Robert C. Martin',       'Estadounidense');
+
+INSERT INTO libro (id, titulo, genero, anio, id_autor, ejemplares) VALUES
+    (101, 'Cien años de soledad',              'Novela',     1967, 1, 3),
+    (102, 'El amor en los tiempos del cólera', 'Novela',     1985, 1, 2),
+    (103, 'Rayuela',                           'Novela',     1963, 2, 2),
+    (104, 'Historias de cronopios y de famas', 'Cuento',     1962, 2, 1),
+    (105, 'La casa de los espíritus',          'Novela',     1982, 3, 2),
+    (106, 'Eva Luna',                          'Novela',     1987, 3, 1),
+    (107, 'Delirio',                           'Novela',     2004, 4, 2),
+    (108, 'Clean Code',                        'Tecnología', 2008, 5, 4),
+    (109, 'Clean Architecture',                'Tecnología', 2017, 5, 2);
+
+INSERT INTO socio (id, nombre, programa, telefono) VALUES
+    (1, 'Valentina Rojas', 'Desarrollo Backend',  '3001234567'),
+    (2, 'Carlos Mendoza',  'Desarrollo Frontend', '3012345678'),
+    (3, 'María Ortiz',     'Desarrollo Backend',  '3023456789'),
+    (4, 'Jorge Ramírez',   'Bases de Datos',      '3186665544'),
+    (5, 'Camila Torres',   'Desarrollo Frontend', '3045678901'),
+    (6, 'Andrés Suárez',   'Bases de Datos',      '3056789012');
+
+-- El id del prestamo lo genera AUTO_INCREMENT (del 1 al 12)
+INSERT INTO prestamo (id_libro, id_socio, fecha_prestamo, fecha_devolucion) VALUES
+    (101, 1, '2026-10-05', '2026-10-19'),
+    (108, 4, '2026-10-07', '2026-10-21'),
+    (105, 3, '2026-10-12', NULL),
+    (102, 5, '2026-10-20', '2026-11-03'),
+    (103, 2, '2026-11-02', NULL),
+    (109, 6, '2026-11-03', '2026-11-10'),
+    (104, 1, '2026-11-05', '2026-11-12'),
+    (108, 2, '2026-11-09', NULL),
+    (101, 4, '2026-11-17', NULL),
+    (106, 5, '2026-11-18', '2026-11-25'),
+    (107, 1, '2026-11-23', NULL),
+    (103, 6, '2026-11-24', '2026-12-01');
+
+-- 2. Carlos devolvio "Rayuela" el 2026-11-16 (prestamo 5)
+UPDATE prestamo
+SET fecha_devolucion = '2026-11-16'
+WHERE id = 5;
+
+SELECT * FROM prestamo WHERE id = 5;
+
+-- 3. Jorge registro su telefono con indicativo
+UPDATE socio
+SET telefono = '+573186665544'
+WHERE id = 4;
+
+SELECT * FROM socio WHERE id = 4;
+
+-- 4. Un ejemplar mas de cada libro de Tecnologia (una sola sentencia)
+UPDATE libro
+SET ejemplares = ejemplares + 1
+WHERE genero = 'Tecnología';
+
+SELECT id, titulo, genero, ejemplares FROM libro WHERE genero = 'Tecnología';
+
+-- 5. Andres (socio 6) se retira.
+-- El orden importa: prestamo.id_socio es una llave foranea hacia socio.id.
+-- Si se borra primero el socio, MySQL lo impide con el error 1451
+-- (integridad referencial), porque sus prestamos quedarian apuntando a un
+-- socio que no existe. Por eso primero se borran las filas "hijas"
+-- (prestamos) y despues la fila "padre" (socio).
+DELETE FROM prestamo WHERE id_socio = 6;
+DELETE FROM socio    WHERE id = 6;
+
+SET SQL_SAFE_UPDATES = 1;
+
+-- Verificacion del estado final de las tablas
+SELECT * FROM autor;
+SELECT * FROM libro;
+SELECT * FROM socio;
+SELECT * FROM prestamo;
