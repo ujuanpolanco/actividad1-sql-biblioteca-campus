@@ -162,3 +162,30 @@ SELECT * FROM autor;
 SELECT * FROM libro;
 SELECT * FROM socio;
 SELECT * FROM prestamo;
+
+-- =====================================================================
+-- PARTE 3. DQL
+-- =====================================================================
+
+-- Q1. Libros publicados antes de 1980, del mas antiguo al mas reciente
+SELECT id, titulo, anio
+FROM libro
+WHERE anio < 1980
+ORDER BY anio ASC;
+
+-- Q2. Novelas publicadas en 1980 o despues
+SELECT id, titulo, genero, anio
+FROM libro
+WHERE genero = 'Novela'
+  AND anio >= 1980;
+
+-- Q3. Libros que no son novelas o que tienen 3 ejemplares o mas
+SELECT id, titulo, genero, ejemplares
+FROM libro
+WHERE NOT genero = 'Novela'
+   OR ejemplares >= 3;
+
+-- Q4. Prestamos pendientes por devolver
+SELECT id, id_libro, id_socio, fecha_prestamo, fecha_devolucion
+FROM prestamo
+WHERE fecha_devolucion IS NULL;
